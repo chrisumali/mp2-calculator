@@ -1,120 +1,73 @@
 import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
 import './App.css'
 
+const months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+
 function App() {
-  const [count, setCount] = useState(0)
+  
+  const [contributions, setContributions] = useState({});
+
+  function handleContributionChange(month, value) {
+    setContributions(prev => {
+      const updated = { ...prev, [month]: value };
+      
+      //setTotalContribution(total);
+      return updated;
+    });
+  }
+
+  const rows = months.map((month, index) => {
+    const contribution = Number(contributions[month]) || 0;
+    //toFixed() method rounds the number and formats it with exactly N decimal places.
+    const dividendFactor = (12-index) / 12;
+    const dividend = contribution * 0.0703 * dividendFactor;
+
+    return { month, dividendFactor, contribution, dividend };
+  });
+
+  const totalContribution = rows.reduce((sum, row) => sum + (Number(row.contribution) || 0), 0);
+  const totalDividend = rows.reduce((sum, row) => sum + (Number(row.dividend) || 0), 0);
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      <div>
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Divident Factor</th>
+              <th>Contribution</th>
+              <th>Dividend</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({month, dividendFactor, dividend}) => {
 
-      <div className="ticks"></div>
+              return (<tr key={month}>
+                <td>{month}</td>
+                <td>{dividendFactor.toFixed(2)}</td>
+                <td><input type="text" id={month} value={contributions[month] ?? ''} onChange={(event) => handleContributionChange(month, event.target.value)}/></td>
+                <td>{dividend.toFixed(2)}</td> 
+              </tr>)
+              }
+            )}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th>Total</th>
+              <td></td>
+              <td>{totalContribution.toFixed(2)}</td>
+              <td>{totalDividend.toFixed(2)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      </div>
     </>
   )
 }
